@@ -18,4 +18,4 @@ python -m venv C:\agri_venv
 C:\agri_venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
-for data set download from the kaggle
+for data set download from the kaggle : plantvillage
