@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Detect Disease | Smart Agricultural Disease Prediction System{% endblock %}
+
+{% block content %}
+<div class="row g-4 align-items-start">
+    <div class="col-lg-7">
+        <div class="agri-card p-4 p-md-5">
+            <h1 class="h3 fw-bold text-success mb-2">Plant Disease Detection</h1>
+            <p class="text-muted mb-4">
+                Upload a clear plant leaf image (JPG, JPEG, or PNG, up to 5 MB) for local MobileNetV2 analysis.
+            </p>
+
+            <form id="detect-form" action="{{ url_for('detect') }}" method="post" enctype="multipart/form-data" novalidate>
+                <input
+                    id="leaf-image-input"
+                    name="leaf_image"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                    class="d-none"
+                >
+
+                <div id="upload-dropzone" class="upload-dropzone mb-3" tabindex="0" role="button" aria-label="Upload plant leaf image by clicking or dragging and dropping">
+                    <div class="mb-2 text-success">
+                        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </div>
+                    <h2 class="h5 fw-bold text-success mb-1">Drag &amp; Drop Leaf Image Here</h2>
+                    <p class="small text-muted mb-2">or click anywhere inside this box to browse your device</p>
+                    <span class="badge bg-white text-success border">Supported: JPG, JPEG, PNG &bull; Max 5 MB</span>
+                </div>
+
+                <div id="upload-client-error" class="alert alert-danger d-none" role="alert"></div>
+
+                <div id="preview-container" class="image-preview-box mb-3 d-none">
+                    <img id="leaf-preview-img" src="" alt="Selected leaf preview" class="mb-2">
+                    <div id="selected-file-info" class="small text-muted mb-2"></div>
+                    <button type="button" id="clear-image-btn" class="btn btn-sm btn-outline-secondary">
+                        Remove Image
+                    </button>
+                </div>
+
+                <div id="loading-indicator" class="loading-panel d-none mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="spinner-border text-success" role="status" aria-hidden="true"></div>
+                        <div>
+                            <div class="fw-bold text-success">Processing Leaf Image...</div>
+                            <div class="small text-muted">Validating image and running local MobileNetV2 classification.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid d-sm-flex gap-2">
+                    <button type="submit" id="predict-submit-btn" class="btn btn-agri-primary flex-grow-1" disabled>
+                        Predict Disease
+                    </button>
+                    <a href="{{ url_for('home') }}" class="btn btn-agri-outline">Back to Home</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="agri-card p-4 mb-3">
+            <h2 class="h5 fw-bold text-success mb-3">Tips for Best Accuracy</h2>
+            <ul class="small text-muted d-grid gap-2 mb-0 ps-3">
+                <li>Capture a close-up of a <strong>single leaf</strong> against a plain or uncluttered background.</li>
+                <li>Use bright, even natural light and avoid heavy shadows or motion blur.</li>
+                <li>Make sure the symptomatic area of the leaf is clearly centered in the frame.</li>
+                <li>Supported crops: <strong>Tomato, Potato, Grape, and Corn</strong>.</li>
+            </ul>
+        </div>
+
+        <div class="agri-card p-4">
+            <h2 class="h6 fw-bold text-success mb-2">Important Note</h2>
+            <p class="small text-muted mb-0">
+                If an uploaded photo is unrelated, blurry, or has low model confidence, the system will flag it as
+                low-confidence or unsuitable rather than forcing an unreliable diagnosis.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

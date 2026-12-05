@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}About System | Smart Agricultural Disease Prediction System{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold text-success mb-1">About the System &amp; Model Transparency</h1>
+    <p class="text-muted small mb-0">Architecture, dataset scope, limitations, and real evaluation reporting</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="agri-card p-4 h-100">
+            <h2 class="h5 fw-bold text-success mb-3">AI Architecture &amp; Training Design</h2>
+            <ul class="small text-muted d-grid gap-2 mb-0 ps-3">
+                <li><strong>Backbone Model:</strong> MobileNetV2 with ImageNet transfer learning (`224 &times; 224` input resolution).</li>
+                <li><strong>Initial Dataset:</strong> PlantVillage subset covering <strong>Tomato, Potato, Grape, and Corn</strong>.</li>
+                <li><strong>Leakage-Free Split:</strong> Raw images split strictly into <strong>70% Training / 15% Validation / 15% Testing</strong> prior to augmentation.</li>
+                <li><strong>Regularization:</strong> Early stopping and model checkpointing based on validation performance.</li>
+                <li><strong>Privacy &amp; Offline Operation:</strong> All predictions and SQLite history remain strictly local with no login or external AI APIs.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="agri-card p-4 h-100">
+            <h2 class="h5 fw-bold text-success mb-3">Dataset Limitations &amp; Responsible Use</h2>
+            <ul class="small text-muted d-grid gap-2 mb-0 ps-3">
+                <li><strong>Controlled Backgrounds:</strong> PlantVillage leaf images are photographed on uniform laboratory backgrounds; real-world farm images often include soil, sky, shadows, and overlapping leaves, which can reduce accuracy.</li>
+                <li><strong>Scope Limitation:</strong> Only diseases represented in the four initial crops can be classified reliably; unrelated images may trigger low-confidence warnings.</li>
+                <li><strong>Advisory Boundary:</strong> Weather advisories from Open-Meteo highlight environmental risks only and cannot confirm a disease diagnosis.</li>
+                <li><strong>Safe Guidance:</strong> Management tips follow general agricultural practices and never prescribe unsupported pesticide dosages.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="agri-card p-4">
+    <h2 class="h5 fw-bold text-success mb-3">Model Evaluation Metrics &amp; Graphs</h2>
+    {% if metrics %}
+        <div class="row g-3 mb-4">
+            <div class="col-sm-4">
+                <div class="weather-metric-card">
+                    <div class="small text-muted">Test Accuracy</div>
+                    <div class="h4 fw-bold text-success mb-0">{{ "%.2f"|format(metrics.test_accuracy * 100) }}%</div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="weather-metric-card">
+                    <div class="small text-muted">Test Loss</div>
+                    <div class="h4 fw-bold text-success mb-0">{{ "%.4f"|format(metrics.test_loss) }}</div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="weather-metric-card">
+                    <div class="small text-muted">Evaluated Classes</div>
+                    <div class="h4 fw-bold text-success mb-0">{{ metrics.num_classes }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% if metrics.training_plot_url %}
+                <div class="col-md-6">
+                    <h3 class="h6 fw-bold text-success">Training &amp; Validation Curves</h3>
+                    <img src="{{ metrics.training_plot_url }}" alt="Training and validation accuracy/loss graph" class="img-fluid rounded border">
+                </div>
+            {% endif %}
+            {% if metrics.confusion_matrix_url %}
+                <div class="col-md-6">
+                    <h3 class="h6 fw-bold text-success">Test Confusion Matrix</h3>
+                    <img src="{{ metrics.confusion_matrix_url }}" alt="Test dataset confusion matrix" class="img-fluid rounded border">
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="alert alert-light border small text-muted mb-0">
+            Actual test evaluation metrics, training/validation graphs, and the confusion matrix will appear here automatically after Stage 7 model training completes. No fabricated metrics are displayed.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

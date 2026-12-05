@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Smart Agricultural Disease Prediction System{% endblock %}
+
+{% block content %}
+<section class="hero-section mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="hero-badge mb-3">Local Deep Learning &bull; MobileNetV2 Transfer Learning</span>
+            <h1 class="display-6 fw-bold text-success mb-3">
+                Smart Agricultural Disease Prediction System
+            </h1>
+            <p class="lead text-secondary mb-4">
+                Identify crop leaf diseases quickly using a locally trained MobileNetV2 computer vision model.
+                Upload a leaf photograph to view real AI confidence scores, disease symptoms, preventive management tips,
+                live weather advisories, and downloadable PDF reports &mdash; with zero login required.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('detect') }}" class="btn btn-agri-primary">
+                    Detect Plant Disease
+                </a>
+                <a href="{{ url_for('weather') }}" class="btn btn-agri-outline">
+                    Weather Information
+                </a>
+                <a href="{{ url_for('history') }}" class="btn btn-agri-outline">
+                    Prediction History
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="agri-card p-4">
+                <h2 class="h5 fw-bold text-success mb-3">About the System</h2>
+                <ul class="list-unstyled mb-0 d-grid gap-2 small">
+                    <li class="d-flex gap-2">
+                        <span class="text-success fw-bold">&check;</span>
+                        <span><strong>Offline-Ready AI:</strong> Runs locally via TensorFlow/Keras MobileNetV2 without external AI APIs.</span>
+                    </li>
+                    <li class="d-flex gap-2">
+                        <span class="text-success fw-bold">&check;</span>
+                        <span><strong>Actionable Guidance:</strong> Displays verified symptoms, causes, prevention, and safe management practices.</span>
+                    </li>
+                    <li class="d-flex gap-2">
+                        <span class="text-success fw-bold">&check;</span>
+                        <span><strong>Weather Advisory:</strong> Uses free Open-Meteo data to highlight humidity, rainfall, heat, and wind risks.</span>
+                    </li>
+                    <li class="d-flex gap-2">
+                        <span class="text-success fw-bold">&check;</span>
+                        <span><strong>Records &amp; PDF Reports:</strong> Saves prediction history in SQLite and generates ReportLab PDF summaries.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+            <h2 class="h4 fw-bold text-success mb-1">Initial Supported Crops (PlantVillage)</h2>
+            <p class="text-muted small mb-0">Focused dataset scope for high-clarity leaf classification</p>
+        </div>
+        <a href="{{ url_for('about') }}" class="small fw-semibold text-success text-decoration-none">View Model &amp; Dataset Details &rarr;</a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-3">
+            <div class="crop-pill agri-card-hover">
+                <div class="agri-icon-box mb-2">T</div>
+                <h3 class="h6 fw-bold mb-1">Tomato</h3>
+                <p class="small text-muted mb-0">Early/Late Blight, Leaf Mold, Septoria, Bacterial Spot, Viral &amp; Healthy classes.</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="crop-pill agri-card-hover">
+                <div class="agri-icon-box mb-2">P</div>
+                <h3 class="h6 fw-bold mb-1">Potato</h3>
+                <p class="small text-muted mb-0">Early Blight, Late Blight, and Healthy leaf condition detection.</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="crop-pill agri-card-hover">
+                <div class="agri-icon-box mb-2">G</div>
+                <h3 class="h6 fw-bold mb-1">Grape</h3>
+                <p class="small text-muted mb-0">Black Rot, Esca (Black Measles), Leaf Blight, and Healthy grape leaves.</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="crop-pill agri-card-hover">
+                <div class="agri-icon-box mb-2">C</div>
+                <h3 class="h6 fw-bold mb-1">Corn (Maize)</h3>
+                <p class="small text-muted mb-0">Cercospora Gray Leaf Spot, Common Rust, Northern Leaf Blight, and Healthy.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2 class="h4 fw-bold text-success mb-3">How It Works</h2>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="agri-card p-4 h-100">
+                <span class="badge bg-success-subtle text-success mb-2">Step 1</span>
+                <h3 class="h6 fw-bold">Upload Leaf Image</h3>
+                <p class="small text-muted mb-0">Drag and drop or select a clear JPG, JPEG, or PNG image of a single plant leaf (max 5 MB).</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="agri-card p-4 h-100">
+                <span class="badge bg-success-subtle text-success mb-2">Step 2</span>
+                <h3 class="h6 fw-bold">Local MobileNetV2 Analysis</h3>
+                <p class="small text-muted mb-0">The image is validated, resized to 224&times;224, and analyzed locally to return the real predicted class and confidence.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="agri-card p-4 h-100">
+                <span class="badge bg-success-subtle text-success mb-2">Step 3</span>
+                <h3 class="h6 fw-bold">Guidance, Weather &amp; PDF</h3>
+                <p class="small text-muted mb-0">Review symptoms, prevention tips, optional weather advisories, and download a formatted PDF report.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

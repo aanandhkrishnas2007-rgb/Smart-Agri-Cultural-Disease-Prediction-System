@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Details | Smart Agricultural Disease Prediction System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-success mb-1">Prediction Record Details</h1>
+        <p class="text-muted small mb-0">Stored inspection record and disease management summary</p>
+    </div>
+    <a href="{{ url_for('history') }}" class="btn btn-agri-outline btn-sm">&larr; Back to History</a>
+</div>
+
+{% if prediction %}
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="agri-card p-4 text-center h-100">
+                {% if prediction.image_url %}
+                    <img src="{{ prediction.image_url }}" alt="Saved leaf image" class="result-leaf-image mb-3">
+                {% else %}
+                    <div class="p-5 bg-light rounded border text-muted small mb-3">Image file unavailable</div>
+                {% endif %}
+                <div class="small text-muted mb-1">Prediction ID: <strong>#{{ prediction.prediction_id }}</strong></div>
+                <div class="small text-muted">Recorded: <strong>{{ prediction.created_at }}</strong></div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="agri-card p-4 mb-4">
+                <span class="badge bg-success-subtle text-success mb-2">{{ prediction.crop_name }}</span>
+                <h2 class="h4 fw-bold mb-2">{{ prediction.disease_name }}</h2>
+                <p class="mb-3 small text-muted">
+                    Model Confidence: <strong class="text-success">{{ "%.2f"|format(prediction.confidence) }}%</strong>
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('download_report', prediction_id=prediction.prediction_id) }}" class="btn btn-agri-primary btn-sm">
+                        Download PDF Report
+                    </a>
+                    <form action="{{ url_for('delete_prediction', prediction_id=prediction.prediction_id) }}" method="post" class="confirm-delete-form d-inline">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete Record</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="agri-card p-3 h-100">
+                        <h3 class="h6 fw-bold text-success">Symptoms</h3>
+                        <p class="small text-muted mb-0">{{ disease_info.symptoms if disease_info else "Not available." }}</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="agri-card p-3 h-100">
+                        <h3 class="h6 fw-bold text-success">Causes</h3>
+                        <p class="small text-muted mb-0">{{ disease_info.causes if disease_info else "Not available." }}</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="agri-card p-3 h-100">
+                        <h3 class="h6 fw-bold text-success">Prevention</h3>
+                        <p class="small text-muted mb-0">{{ disease_info.prevention if disease_info else "Not available." }}</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="agri-card p-3 h-100">
+                        <h3 class="h6 fw-bold text-success">Management Recommendations</h3>
+                        <p class="small text-muted mb-0">{{ disease_info.management_recommendations if disease_info else "Not available." }}</p>
+                    </div>
+                </div>
+            </div>
+
+            {% if disease_info and (disease_info.reference_source or disease_info.safety_note) %}
+                <div class="alert alert-light border small text-muted mt-3 mb-0">
+                    {% if disease_info.reference_source %}
+                        <div><strong>Agricultural Reference:</strong> {{ disease_info.reference_source }}</div>
+                    {% endif %}
+                    {% if disease_info.safety_note %}
+                        <div class="mt-1"><strong>Safety Note:</strong> {{ disease_info.safety_note }}</div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    <div class="agri-card p-4 text-center">
+        <h2 class="h5 fw-bold text-success mb-2">Prediction Record Not Found</h2>
+        <p class="text-muted small mb-3">The requested record could not be loaded.</p>
+        <a href="{{ url_for('history') }}" class="btn btn-agri-primary btn-sm">Return to History</a>
+    </div>
+{% endif %}
+{% endblock %}

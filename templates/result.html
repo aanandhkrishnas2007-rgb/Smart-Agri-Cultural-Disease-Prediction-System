@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Results | Smart Agricultural Disease Prediction System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-success mb-1">Disease Prediction Result</h1>
+        <p class="text-muted small mb-0">Local MobileNetV2 classification &amp; reference agricultural guidance</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('detect') }}" class="btn btn-agri-outline btn-sm">Analyze Another Leaf</a>
+        <a href="{{ url_for('history') }}" class="btn btn-agri-outline btn-sm">View History</a>
+    </div>
+</div>
+
+{% if prediction %}
+    {% if prediction.is_low_confidence %}
+        <div class="alert alert-warning shadow-sm mb-4" role="alert">
+            <h2 class="h6 fw-bold mb-1">Low Confidence / Potentially Unsuitable Image</h2>
+            <p class="mb-0 small">
+                {{ prediction.warning_message or "The model confidence is below the reliability threshold. Please upload a clearer, close-up leaf image from Tomato, Potato, Grape, or Corn." }}
+            </p>
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="agri-card p-4 h-100 text-center">
+                <h2 class="h6 fw-bold text-success mb-3">Uploaded Leaf Image</h2>
+                {% if prediction.image_url %}
+                    <img src="{{ prediction.image_url }}" alt="Uploaded plant leaf" class="result-leaf-image mb-3">
+                {% else %}
+                    <div class="p-5 bg-light rounded border text-muted small mb-3">Image preview unavailable</div>
+                {% endif %}
+                <div class="small text-muted">
+                    Analyzed at: <strong>{{ prediction.created_at or "Just now" }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="agri-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <span class="badge bg-success-subtle text-success mb-2">{{ prediction.crop_name }}</span>
+                        <h2 class="h4 fw-bold text-dark mb-0">{{ prediction.disease_name }}</h2>
+                    </div>
+                    <span class="badge fs-6 {{ 'bg-success' if prediction.confidence >= 70 else 'bg-warning text-dark' }}">
+                        {{ "%.2f"|format(prediction.confidence) }}% Confidence
+                    </span>
+                </div>
+
+                <div class="confidence-track mb-2" aria-label="Model confidence">
+                    <div class="confidence-fill" style="width: {{ [prediction.confidence, 100]|min }}%;"></div>
+                </div>
+                <p class="small text-muted mb-3">
+                    Actual softmax probability returned by the local MobileNetV2 model.
+                </p>
+
+                {% if prediction.prediction_id %}
+                    <a href="{{ url_for('download_report', prediction_id=prediction.prediction_id) }}" class="btn btn-agri-primary btn-sm">
+                        Download PDF Report
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="agri-card p-3 h-100">
+                        <h3 class="h6 fw-bold text-success">Symptoms</h3>
+                        <p class="small text-muted mb-0">{{ disease_info.symptoms if disease_info else "Reference symptoms will be linked in Stage 9." }}</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="agri-card p-3 h-100">
+                        <h3 class="h6 fw-bold text-success">Causes</h3>
+                        <p class="small text-muted mb-0">{{ disease_info.causes if disease_info else "Reference causes will be linked in Stage 9." }}</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="agri-card p-3 h-100">
+                        <h3 class="h6 fw-bold text-success">Prevention</h3>
+                        <p class="small text-muted mb-0">{{ disease_info.prevention if disease_info else "Preventive guidelines will be linked in Stage 9." }}</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="agri-card p-3 h-100">
+                        <h3 class="h6 fw-bold text-success">General Management</h3>
+                        <p class="small text-muted mb-0">{{ disease_info.management_recommendations if disease_info else "General management recommendations will be linked in Stage 9." }}</p>
+                    </div>
+                </div>
+            </div>
+
+            {% if disease_info and (disease_info.reference_source or disease_info.safety_note) %}
+                <div class="alert alert-light border small text-muted mt-3 mb-0">
+                    {% if disease_info.reference_source %}
+                        <div><strong>Agricultural Reference:</strong> {{ disease_info.reference_source }}</div>
+                    {% endif %}
+                    {% if disease_info.safety_note %}
+                        <div class="mt-1"><strong>Safety Note:</strong> {{ disease_info.safety_note }}</div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    <div class="agri-card p-4 p-md-5 text-center">
+        <h2 class="h5 fw-bold text-success mb-2">No Prediction Result Loaded Yet</h2>
+        <p class="text-muted small mb-4">
+            This results layout is ready for backend and AI model integration (Stages 4 &amp; 8).
+            No fake predictions are displayed. Upload a leaf image once AI integration is active.
+        </p>
+        <a href="{{ url_for('detect') }}" class="btn btn-agri-primary">Go to Disease Detection</a>
+    </div>
+{% endif %}
+{% endblock %}
